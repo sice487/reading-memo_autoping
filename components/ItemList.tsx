@@ -141,7 +141,7 @@ export default function ItemList({ status }: { status: ItemStatus }) {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [sortKey, setSortKey] = useState<SortKey>('created_at')
-  const [viewMode, setViewMode] = useState<ViewMode>('grid')
+  const [viewMode, setViewMode] = useState<ViewMode>('list')
   const [query, setQuery] = useState('')
   const [filters, setFilters] = useState<Filters>(defaultFilters)
   const [filterOpen, setFilterOpen] = useState(false)
