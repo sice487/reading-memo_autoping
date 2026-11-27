@@ -2,3 +2,7 @@ node_modules
 .next
 .env.local
 .DS_Store
+
+# Recovery codes (never commit)
+recovery-codes.txt
+*recovery-codes*.txt
