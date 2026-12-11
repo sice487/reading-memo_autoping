@@ -2,7 +2,7 @@ name: Keep Supabase Alive
 
 on:
   schedule:
-    - cron: '0 0 */4 * *'
+    - cron: '0 0,8,16 * * *'
   workflow_dispatch:
 
 jobs:
@@ -19,16 +19,19 @@ jobs:
             echo "::error::SUPABASE_URL / SUPABASE_ANON_KEY secrets are not set"
             exit 1
           fi
-          response=$(curl -sS -w '\n%{http_code}' --max-time 30 \
-            "${SUPABASE_URL}/rest/v1/items?select=id&limit=1" \
-            -H "apikey: ${SUPABASE_ANON_KEY}" \
-            -H "Authorization: Bearer ${SUPABASE_ANON_KEY}")
-          status=$(printf '%s' "$response" | tail -n 1)
-          body=$(printf '%s' "$response" | sed '$d')
-          echo "HTTP status: ${status}"
-          echo "Response body: ${body}"
-          if [ "${status}" != "200" ]; then
-            echo "::error::Supabase ping failed with HTTP ${status}"
-            exit 1
-          fi
+          for i in 1 2 3; do
+            response=$(curl -sS -w '\n%{http_code}' --max-time 30 \
+              "${SUPABASE_URL}/rest/v1/items?select=id&limit=1" \
+              -H "apikey: ${SUPABASE_ANON_KEY}" \
+              -H "Authorization: Bearer ${SUPABASE_ANON_KEY}")
+            status=$(printf '%s' "$response" | tail -n 1)
+            body=$(printf '%s' "$response" | sed '$d')
+            echo "Ping ${i}: HTTP status: ${status}"
+            echo "Response body: ${body}"
+            if [ "${status}" != "200" ]; then
+              echo "::error::Supabase ping failed with HTTP ${status}"
+              exit 1
+            fi
+            sleep 5
+          done
           echo "Supabase ping OK"
